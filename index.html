@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,user-scalable=no"
+    />
+    <title>拍感道場</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- タイトル -->
+    <section data-scene="TITLE" class="scene">
+      <div class="dojo-bg"></div>
+      <h1 class="title-ink">拍感道場</h1>
+      <div class="menu">
+        <button id="toMenu" class="wood-btn">叩きに行く</button>
+        <button id="toRecords" class="wood-btn">記録館</button>
+        <button id="toOptions" class="wood-btn">オプション</button>
+      </div>
+    </section>
+
+    <!-- モード選択 -->
+    <section data-scene="MENU" class="scene hidden">
+      <div class="dojo-bg"></div>
+      <h2 class="ink">ゲーム内容選択</h2>
+
+      <div class="modes">
+        <button data-mode="one" class="wood-tag active" aria-pressed="true">
+          一刀流
+        </button>
+        <button data-mode="two" class="wood-tag" aria-pressed="false">
+          二刀流
+        </button>
+      </div>
+
+      <aside class="settings scroll-paper">
+        <h3>稽古の心得</h3>
+
+        <label class="row">
+          <span>BPM</span>
+          <div class="ctrl">
+            <input id="bpm" type="range" min="10" max="100" value="60" />
+            <span id="bpmVal" class="value">60</span>
+          </div>
+        </label>
+
+        <label class="row">
+          <span id="leftLabel">リズム</span>
+          <select id="leftPattern">
+            <option value="eighth" selected>八分音符</option>
+            <option value="quarter">四分音符</option>
+            <option value="triplet">三連符</option>
+            <option value="sixteenth">十六分音符</option>
+            <option value="quintuplet">五連符</option>
+            <option value="sextuplet">六連符</option>
+            <option value="septuplet">七連符</option>
+            <option value="dotted8_16">付点八分+十六分</option>
+            <option value="dotted8_16_q">付点八分+十六分+四分</option>
+          </select>
+        </label>
+
+        <label class="row right-only">
+          <span>右リズム</span>
+          <select id="rightPattern">
+            <option value="eighth" selected>八分音符</option>
+            <option value="quarter">四分音符</option>
+            <option value="triplet">三連符</option>
+            <option value="sixteenth">十六分音符</option>
+            <option value="quintuplet">五連符</option>
+            <option value="sextuplet">六連符</option>
+            <option value="septuplet">七連符</option>
+            <option value="dotted8_16">付点八分+十六分</option>
+            <option value="dotted8_16_q">付点八分+十六分+四分</option>
+          </select>
+        </label>
+
+        <label class="row">
+          <span>難易度</span>
+          <select id="difficulty"></select>
+        </label>
+
+        <label class="row">
+          <span>時間</span>
+          <select id="duration">
+            <option value="10" selected>10秒</option>
+            <option value="30">30秒</option>
+            <option value="60">60秒</option>
+          </select>
+        </label>
+
+        <div class="settings-btns">
+          <button id="startGame" class="red-seal">開始</button>
+          <button id="backTitle" class="ghost">タイトルへ</button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ゲーム画面 -->
+    <section data-scene="GAME" class="scene hidden">
+      <div class="dojo-bg"></div>
+      <header class="hud">
+        <div class="wood-plaque">
+          <div>コンボ: <b id="combo">0</b></div>
+          <div>点数: <b id="score">0</b></div>
+        </div>
+        <div class="ctrls">
+          <button id="pauseBtn" class="wood-btn small">一時停止</button>
+          <button id="resumeBtn" class="wood-btn small hidden">再開</button>
+          <button id="retryBtn" class="wood-btn small">やり直し</button>
+        </div>
+      </header>
+
+      <main class="playfield">
+        <div class="kakejiku">
+          <div class="kakejiku-inner">
+            <canvas id="notesCanvas"></canvas>
+            <canvas id="fxCanvas"></canvas>
+            <div class="judge-line">── 判定ライン ──</div>
+            <div id="judge" class="ink">Ready</div>
+          </div>
+        </div>
+      </main>
+
+      <div class="menu">
+        <button id="backFromGame" class="wood-btn">モード選択へ戻る</button>
+      </div>
+
+      <!-- デバッグ用UIは非表示 -->
+      <aside class="settings scroll-paper floating debug-only">
+        <h3>稽古の心得（デバッグ）</h3>
+        <label class="row">
+          <span>BPM</span>
+          <div class="ctrl">
+            <input id="bpm_game" type="range" min="10" max="100" value="60" />
+            <span id="bpmVal_game" class="value">60</span>
+          </div>
+        </label>
+        <label class="row">
+          <span id="leftLabel_game">リズム</span>
+          <select id="leftPattern_game"></select>
+        </label>
+        <label class="row right-only">
+          <span>右リズム</span>
+          <select id="rightPattern_game"></select>
+        </label>
+        <label class="row">
+          <span>難易度</span>
+          <select id="difficulty_game"></select>
+        </label>
+        <label class="row">
+          <span>時間</span>
+          <select id="duration_game">
+            <option value="10" selected>10秒</option>
+            <option value="30">30秒</option>
+            <option value="60">60秒</option>
+          </select>
+        </label>
+      </aside>
+    </section>
+
+    <!-- リザルト -->
+    <section data-scene="RESULT" class="scene hidden">
+      <div class="dojo-bg"></div>
+      <h2 class="ink">稽古の成果</h2>
+      <div id="finalScore" class="big wood-plaque">0 pts</div>
+      <div id="metrics" class="scroll-paper narrow">
+        （Perfect/Great/Good/Miss内訳表示）
+      </div>
+      <div class="menu">
+        <button id="again" class="wood-btn">もう一度</button>
+        <button id="backMenu" class="wood-btn">モード選択へ</button>
+      </div>
+    </section>
+
+    <!-- 記録館 -->
+    <section data-scene="RECORDS" class="scene hidden">
+      <div class="dojo-bg"></div>
+      <h2 class="ink">記録館</h2>
+      <div id="recordsInfo" class="scroll-paper narrow"></div>
+      <div id="recordsList" class="scroll-paper narrow"></div>
+      <div class="menu">
+        <button id="clearRecords" class="wood-btn small ghost">全削除</button>
+        <button id="recordsToTitle" class="wood-btn">タイトルへ</button>
+      </div>
+    </section>
+
+    <!-- オプション -->
+    <section data-scene="OPTIONS" class="scene hidden">
+      <div class="dojo-bg"></div>
+      <h2 class="ink">オプション</h2>
+      <label class="row scroll-paper narrow">
+        <span>メトロノーム音量</span>
+        <input
+          id="volume"
+          type="range"
+          min="0"
+          max="1"
+          step="0.01"
+          value="0.0"
+        />
+      </label>
+      <div class="menu">
+        <button id="optionsToTitle" class="wood-btn">タイトルへ</button>
+      </div>
+    </section>
+
+    <script src="script.js"></script>
+  </body>
+</html>
